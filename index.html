@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d68">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="蘇志光醫師">
+<meta name="mobile-web-app-capable" content="yes">
+<link id="appleTouchIcon" rel="apple-touch-icon" href="">
+<link id="appFavicon" rel="icon" type="image/png" href="">
+<link id="appManifest" rel="manifest" href="">
+<title>蘇志光醫師-個人網頁</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --primary: #0f3d68;        /* 沉穩高對比深海軍藍 */
+    --primary-mid: #1a568e;    /* 中階藍 */
+    --primary-tint: #eef5fc;   /* 清爽淺藍底 */
+    --accent: #0d685e;         /* 深翠青綠 */
+    --accent-tint: #eaf6f4;    /* 清爽淺青底 */
+    --amber-bg: #fff8e6;       /* 醒目暖黃底 */
+    --amber-border: #d97706;   /* 琥珀金邊框 */
+    --amber-text: #92400e;     /* 深琥珀文字 */
+    --bg-outer: #dfe6ed;
+    --bg-card: #ffffff;
+    --text-dark: #111827;      /* 近純黑高對比主文字 */
+    --text-body: #1f2937;
+    --border-strong: #94a3b8;
+    --border-light: #cbd5e1;
+    --font-scale: 1;           /* 4 級字體縮放比例：0.86 / 1 / 1.16 / 1.32 */
+  }
+
+  /* 4 級字體大小設定 */
+  html[data-font-size="sm"] { --font-scale: 0.86; }
+  html[data-font-size="md"] { --font-scale: 1; }
+  html[data-font-size="lg"] { --font-scale: 1.16; }
+  html[data-font-size="xl"] { --font-scale: 1.32; }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "微軟正黑體", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background-color: var(--bg-outer);
+    color: var(--text-dark);
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 2px;
+  }
+
+  /* =========================================================
+     啟動畫面：蘇志光醫師專業診治病人動畫（約 3.8 秒後進入主頁）
+     ========================================================= */
+  .splash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at 50% 35%, #16528a 0%, #0d355c 52%, #07223a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 20px;
+    color: #ffffff;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.55s ease, visibility 0.55s ease;
+    overflow: hidden;
+  }
+  .splash-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .splash-scene-card {
+    width: 340px;
+    max-width: 90vw;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 28px;
+    padding: 12px 12px 6px 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), 0 0 0 5px rgba(255, 255, 255, 0.14);
+    position: relative;
+    overflow: hidden;
+    animation: scenePop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .splash-scene-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 18px;
+  }
+
+  /* 場景動畫 keyframes */
+  .anim-ecg-line {
+    stroke-dasharray: 280;
+    stroke-dashoffset: 280;
+  }
+  .splash-overlay.active .anim-ecg-line {
+    animation: ecgFlow 2.2s linear infinite;
+  }
+
+  .anim-pulse-ring {
+    transform-origin: 170px 140px;
+    opacity: 0;
+  }
+  .splash-overlay.active .anim-pulse-ring-1 {
+    animation: pulseWave 1.6s ease-out infinite;
+  }
+  .splash-overlay.active .anim-pulse-ring-2 {
+    animation: pulseWave 1.6s ease-out 0.55s infinite;
+  }
+
+  .anim-doctor-arm {
+    transform-origin: 112px 118px;
+  }
+  .splash-overlay.active .anim-doctor-arm {
+    animation: doctorExamine 2.6s ease-in-out infinite;
+  }
+
+  .anim-doctor-head {
+    transform-origin: 105px 86px;
+  }
+  .splash-overlay.active .anim-doctor-head {
+    animation: headNod 2.6s ease-in-out infinite;
+  }
+
+  .anim-patient-chest {
+    transform-origin: 210px 146px;
+  }
+  .splash-overlay.active .anim-patient-chest {
+    animation: patientBreath 2.6s ease-in-out infinite;
+  }
+
+  .anim-float-badge {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .splash-overlay.active .anim-float-badge {
+    animation: badgeFadeIn 0.8s ease 0.4s forwards, floatGentle 3s ease-in-out 1.2s infinite;
+  }
+
+  .anim-sparkle {
+    opacity: 0;
+  }
+  .splash-overlay.active .anim-sparkle-1 {
+    animation: sparklePop 2.4s ease-in-out 0.2s infinite;
+  }
+  .splash-overlay.active .anim-sparkle-2 {
+    animation: sparklePop 2.4s ease-in-out 1.0s infinite;
+  }
+
+  /* 動畫下方文字稍微放大 */
+  .splash-badge-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(13, 104, 94, 0.9);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    color: #f0fdfa;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 6px 18px;
+    border-radius: 999px;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  }
+  .splash-badge-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fbbf24;
+    animation: dotBlink 1s ease-in-out infinite;
+  }
+
+  .splash-progress-track {
+    width: 240px;
+    max-width: 72vw;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+  .splash-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #fbbf24 0%, #34d399 100%);
+    border-radius: 999px;
+  }
+  .splash-overlay.active .splash-progress-bar {
+    animation: splashLoad 3.8s linear forwards;
+  }
+
+  @keyframes scenePop {
+    0% { transform: scale(0.86) translateY(14px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  @keyframes ecgFlow {
+    0% { stroke-dashoffset: 280; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes pulseWave {
+    0% { transform: scale(0.4); opacity: 0.9; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  @keyframes doctorExamine {
+    0%, 100% { transform: rotate(0deg) translate(0, 0); }
+    40% { transform: rotate(-4deg) translate(3px, -2px); }
+    70% { transform: rotate(-1.5deg) translate(1px, 0px); }
+  }
+  @keyframes headNod {
+    0%, 100% { transform: rotate(0deg); }
+    45% { transform: rotate(4deg); }
+    75% { transform: rotate(1deg); }
+  }
+  @keyframes patientBreath {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.025, 1.035); }
+  }
+  @keyframes badgeFadeIn {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes floatGentle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes sparklePop {
+    0%, 100% { opacity: 0; transform: scale(0.6); }
+    50% { opacity: 0.95; transform: scale(1.1); }
+  }
+  @keyframes dotBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+  @keyframes splashLoad {
+    0% { width: 0%; }
+    100% { width: 100%; }
+  }
+
+  /* =========================================================
+     共用彈窗（桌面捷徑安裝說明 & 顯示設定）
+     ========================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: rgba(15, 23, 42, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .shortcut-modal {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    border: 2px solid var(--primary);
+  }
+  .modal-header {
+    background: var(--primary);
+    color: #ffffff;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h2 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .modal-close:hover { background: rgba(255, 255, 255, 0.15); }
+  .modal-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 15px;
+    color: var(--text-dark);
+  }
+  .modal-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--primary-tint);
+    border: 1.5px solid #b8d0e8;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .modal-preview-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    background: #0a2e52;
+    box-shadow: 0 6px 16px rgba(10, 46, 82, 0.28);
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-preview-icon svg {
+    width: 72px;
+    height: 72px;
+    display: block;
+  }
+  .modal-preview-text strong {
+    display: block;
+    font-size: 17px;
+    color: var(--primary);
+    margin-bottom: 2px;
+  }
+  .modal-preview-text span {
+    font-size: 13.5px;
+    color: #334155;
+  }
+  .install-steps {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .install-steps strong {
+    color: var(--accent);
+  }
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .modal-btn {
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .modal-btn:hover { opacity: 0.92; }
+  .modal-btn-install {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  .modal-btn-preview {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .modal-btn-cancel {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  /* 字體設定選項樣式 */
+  .setting-group-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 2px;
+  }
+  .setting-hint {
+    font-size: 13.5px;
+    color: #475569;
+    line-height: 1.45;
+  }
+  .font-size-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .font-option-btn {
+    padding: 12px 6px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+  }
+  .font-option-btn:hover {
+    border-color: var(--primary-mid);
+    background: var(--primary-tint);
+  }
+  .font-option-btn.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(15, 61, 104, 0.28);
+  }
+  .font-option-btn .font-sample {
+    line-height: 1.1;
+  }
+  .font-option-btn[data-size="sm"] .font-sample { font-size: 15px; }
+  .font-option-btn[data-size="md"] .font-sample { font-size: 18px; }
+  .font-option-btn[data-size="lg"] .font-sample { font-size: 21px; }
+  .font-option-btn[data-size="xl"] .font-sample { font-size: 24px; }
+  .font-option-btn .font-label {
+    font-size: 13.5px;
+  }
+  .font-preview-box {
+    background: var(--primary-tint);
+    border: 1.5px solid #b8d0e8;
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text-dark);
+    font-weight: 600;
+    line-height: 1.5;
+    font-size: calc(15px * var(--font-scale));
+    transition: font-size 0.15s ease;
+  }
+  .font-preview-box strong {
+    color: var(--primary);
+  }
+
+  /* 螢幕操作列 */
+  .toolbar {
+    width: 210mm;
+    max-width: 100%;
+    margin: 14px auto 0 auto;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  .toolbar-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 7px 13px;
+    border-radius: 6px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    line-height: 1.2;
+    transition: background 0.15s, opacity 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+  .btn-settings {
+    background: #475569;
+  }
+  .btn-settings:hover { background: #334155; }
+  .btn-settings svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .btn-shortcut {
+    background: #ffffff;
+    color: var(--primary);
+    border: 1.5px solid #93c5fd;
+    padding: 4px 11px 4px 6px;
+  }
+  .btn-shortcut:hover { background: #eef5fc; }
+  .btn-shortcut svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .btn-fullscreen { background: #0d685e; }
+  .btn-fullscreen:hover { background: #094f47; }
+  .btn-screenshot { background: #d97706; }
+  .btn-screenshot:hover { background: #b45309; }
+
+  /* 頁面主容器 */
+  .page-container {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 12px auto 18px auto;
+    background: var(--bg-card);
+    padding: 8.5mm 11mm;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.15);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 9px;
+  }
+
+  /* 1. 頁首區塊 */
+  .header-section {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--primary-tint) 100%);
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    padding: 11px 16px;
+  }
+
+  .photo-box {
+    width: 174px;
+    min-width: 174px;
+    height: 132px;
+    border: 2px solid var(--primary-mid);
+    border-radius: 6px;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(15, 61, 104, 0.12);
+  }
+  .photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  .doctor-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .doctor-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2.5px solid var(--primary);
+    padding-bottom: 7px;
+    margin-bottom: 8px;
+  }
+
+  .doctor-name {
+    font-size: calc(28px * var(--font-scale));
+    font-weight: 900;
+    color: var(--primary);
+    letter-spacing: 2px;
+    line-height: 1.15;
+  }
+
+  .doctor-dept {
+    font-size: calc(16.5px * var(--font-scale));
+    font-weight: 800;
+    color: #ffffff;
+    background: var(--accent);
+    padding: 3px 13px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .info-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: calc(15px * var(--font-scale));
+  }
+  .info-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    line-height: 1.56;
+  }
+  .info-label {
+    font-weight: 800;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  .info-value {
+    color: var(--text-dark);
+    font-weight: 600;
+  }
+
+  /* 通用區塊卡片 */
+  .section-box {
+    border: 1.5px solid var(--border-strong);
+    border-radius: 7px;
+    overflow: hidden;
+    background: #f4f8fc;
+  }
+  .section-box.accent-box {
+    background: #f2faf8;
+    border-color: #7ab5ae;
+  }
+
+  .section-header {
+    background-color: var(--primary);
+    color: #ffffff;
+    font-size: calc(16px * var(--font-scale));
+    font-weight: 800;
+    padding: 5.5px 14px;
+    letter-spacing: 1px;
+  }
+  .section-header.accent-header {
+    background-color: var(--accent);
+  }
+
+  .section-body {
+    padding: 11px 15px;
+    font-size: calc(14.5px * var(--font-scale));
+  }
+
+  /* 雙欄網格 */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* 經歷清單 */
+  .exp-grid {
+    display: grid;
+    grid-template-columns: 1.04fr 0.96fr;
+    gap: 14px;
+  }
+  .clean-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .clean-list li {
+    position: relative;
+    padding-left: 16px;
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+  .clean-list li::before {
+    content: "▪";
+    position: absolute;
+    left: 1px;
+    top: -1px;
+    color: var(--primary);
+    font-size: calc(15px * var(--font-scale));
+    font-weight: 900;
+  }
+  .clean-list.accent-bullet li::before {
+    color: var(--accent);
+  }
+
+  /* 門診與X光時間卡片 */
+  .clinic-card {
+    border: 1.5px solid var(--primary);
+    border-radius: 7px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: #f3f8fe;
+  }
+  .clinic-card.neihu {
+    border-color: var(--accent);
+    background: #f1faf8;
+  }
+  .clinic-title {
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: calc(15.5px * var(--font-scale));
+    padding: 5.5px 13px;
+    letter-spacing: 0.5px;
+  }
+  .clinic-card.neihu .clinic-title {
+    background: var(--accent);
+  }
+  .clinic-content {
+    padding: 10px 12px;
+    font-size: calc(14.5px * var(--font-scale));
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .time-block {
+    background: #e3effb;
+    border-left: 4px solid var(--primary);
+    padding: 7.5px 10px;
+    border-radius: 0 5px 5px 0;
+  }
+  .clinic-card.neihu .time-block {
+    background: #dff3ef;
+    border-left-color: var(--accent);
+  }
+  .time-label {
+    font-weight: 800;
+    color: var(--primary);
+    font-size: calc(14.5px * var(--font-scale));
+    margin-bottom: 4px;
+  }
+  .clinic-card.neihu .time-label {
+    color: var(--accent);
+  }
+  .time-text {
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.58;
+  }
+  .xray-note {
+    margin-top: 4px;
+    font-weight: 800;
+    color: var(--amber-text);
+    background: var(--amber-bg);
+    border: 1.5px solid var(--amber-border);
+    padding: 2.5px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    font-size: calc(13.5px * var(--font-scale));
+  }
+
+  /* 診所地址（導航）與電話（撥打）區塊 */
+  .clinic-contact-block {
+    background: #ffffff;
+    border: 1.5px solid #b8cde2;
+    border-radius: 6px;
+    padding: 8.5px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 1px 3px rgba(15, 61, 104, 0.06);
+  }
+  .clinic-card.neihu .clinic-contact-block {
+    border-color: #9fd1ca;
+    box-shadow: 0 1px 3px rgba(13, 104, 94, 0.06);
+  }
+  .contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: calc(13.8px * var(--font-scale));
+    line-height: 1.35;
+  }
+  .contact-row + .contact-row {
+    padding-top: 6px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .contact-info-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+  .contact-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--primary);
+  }
+  .clinic-card.neihu .contact-icon {
+    color: var(--accent);
+  }
+  .contact-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .contact-label {
+    font-size: calc(11.5px * var(--font-scale));
+    font-weight: 800;
+    color: #475569;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+    margin-bottom: 1px;
+  }
+  .contact-value {
+    font-weight: 800;
+    color: var(--text-dark);
+    word-break: break-word;
+  }
+  .contact-value.phone-num {
+    font-size: calc(14.5px * var(--font-scale));
+    letter-spacing: 0.3px;
+  }
+  .action-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: calc(13px * var(--font-scale));
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .action-chip svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+  .action-chip:hover { opacity: 0.92; }
+  .action-chip:active { transform: scale(0.96); }
+  .chip-nav {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  .clinic-card.neihu .chip-nav {
+    background: var(--accent);
+  }
+  .chip-call {
+    background: #047857;
+    color: #ffffff;
+  }
+
+  /* 衛教評估雙欄 */
+  .edu-box {
+    border: 1.5px solid #96b4d2;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #f3f8fe;
+  }
+  .edu-box.asthma {
+    border-color: #8cc4bd;
+    background: #f1faf8;
+  }
+  .edu-header {
+    background: #dfecf9;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: calc(15px * var(--font-scale));
+    padding: 5.5px 13px;
+    border-bottom: 1.5px solid #b8d0e8;
+  }
+  .edu-box.asthma .edu-header {
+    background: #dcf2ee;
+    color: var(--accent);
+    border-bottom-color: #a7d7d2;
+  }
+  .edu-body {
+    padding: 10px 14px;
+    font-size: calc(14px * var(--font-scale));
+  }
+
+  /* 主治項目與特色專長 */
+  .specialty-row {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .tags-text {
+    line-height: 1.62;
+    color: var(--text-dark);
+    font-size: calc(14px * var(--font-scale));
+    font-weight: 600;
+    background: #ffffff;
+    padding: 8.5px 11px;
+    border-radius: 5px;
+    border: 1.5px solid #b2d8d3;
+  }
+  .tags-text strong {
+    color: var(--primary);
+    font-weight: 800;
+  }
+  .feature-title {
+    color: var(--accent);
+    font-size: calc(14.5px * var(--font-scale));
+    font-weight: 800;
+    display: block;
+    margin-bottom: 5px;
+  }
+  .feature-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .feature-item {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-top: 3.5px solid var(--accent);
+    border-radius: 5px;
+    padding: 8px 10px;
+    font-size: calc(13.5px * var(--font-scale));
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--text-dark);
+  }
+  .feature-item strong {
+    display: block;
+    color: var(--primary);
+    margin-bottom: 4px;
+    font-size: calc(14px * var(--font-scale));
+    font-weight: 800;
+  }
+
+  /* 手機與平板響應式設計 */
+  @media screen and (max-width: 820px) {
+    body { background-color: #eef2f6; }
+    .toolbar {
+      width: 100%;
+      margin: 0;
+      border-radius: 0;
+      padding: 10px 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toolbar-title, .toolbar .btn { font-size: 14px; }
+    .toolbar-actions { gap: 6px; }
+    .toolbar .btn { padding: 6px 10px; }
+    .btn-shortcut { padding: 4px 9px 4px 5px; }
+    .page-container {
+      width: 100%;
+      min-height: auto;
+      margin: 0;
+      padding: 12px;
+      box-shadow: none;
+      gap: 12px;
+    }
+    .header-section {
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+    .photo-box { width: 220px; height: 166px; }
+    .doctor-info { width: 100%; }
+    .doctor-name-row { justify-content: center; }
+    .doctor-name { font-size: calc(27px * var(--font-scale)); }
+    .doctor-dept { font-size: calc(16.5px * var(--font-scale)); }
+    .info-list { font-size: calc(16.5px * var(--font-scale)); }
+    .grid-2, .exp-grid, .feature-cards {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .section-header, .clinic-title, .edu-header {
+      font-size: calc(17.5px * var(--font-scale));
+      padding: 8px 14px;
+    }
+    .section-body, .clinic-content, .edu-body, .tags-text, .feature-item { font-size: calc(16px * var(--font-scale)); }
+    .time-label, .feature-item strong, .feature-title { font-size: calc(16.5px * var(--font-scale)); }
+    .xray-note { font-size: calc(15px * var(--font-scale)); }
+
+    .clinic-contact-block { padding: 10px 12px; gap: 9px; }
+    .contact-row + .contact-row { padding-top: 9px; }
+    .contact-icon { width: 20px; height: 20px; margin-top: 3px; }
+    .contact-label { font-size: calc(13px * var(--font-scale)); }
+    .contact-value { font-size: calc(16px * var(--font-scale)); }
+    .contact-value.phone-num { font-size: calc(17px * var(--font-scale)); }
+    .action-chip {
+      font-size: calc(15px * var(--font-scale));
+      padding: 7px 14px;
+    }
+    .action-chip svg { width: 15px; height: 15px; }
+  }
+
+  /* 手機專屬字體放大（≤600px） */
+  @media screen and (max-width: 600px) {
+    .toolbar-title, .toolbar .btn { font-size: 14.5px; }
+    .doctor-name { font-size: calc(31px * var(--font-scale)); }
+    .doctor-dept { font-size: calc(18.5px * var(--font-scale)); }
+    .info-list { font-size: calc(19px * var(--font-scale)); }
+    .section-header, .clinic-title, .edu-header { font-size: calc(19.5px * var(--font-scale)); }
+    .section-body, .clinic-content, .edu-body, .tags-text, .feature-item { font-size: calc(18px * var(--font-scale)); }
+    .clean-list li::before { font-size: calc(17px * var(--font-scale)); }
+    .time-label, .feature-item strong, .feature-title { font-size: calc(19px * var(--font-scale)); }
+    .xray-note { font-size: calc(16.5px * var(--font-scale)); }
+
+    .contact-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .contact-icon { width: 22px; height: 22px; margin-top: 2px; }
+    .contact-label { font-size: calc(14px * var(--font-scale)); }
+    .contact-value { font-size: calc(18.5px * var(--font-scale)); line-height: 1.35; }
+    .contact-value.phone-num { font-size: calc(20px * var(--font-scale)); }
+    .action-chip {
+      width: 100%;
+      font-size: calc(17.5px * var(--font-scale));
+      padding: 9px 14px;
+      border-radius: 8px;
+    }
+    .action-chip svg { width: 18px; height: 18px; }
+  }
+
+  /* PDF 列印專用設定（列印固定標準比例，確保單頁 A4 版面整齊） */
+  @media print {
+    @page { size: A4 portrait; margin: 12mm 6mm; }
+    html, body {
+      --font-scale: 1 !important;
+      width: 100% !important;
+      height: 272mm !important;
+      max-height: 272mm !important;
+      overflow: hidden !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+      line-height: 1.35 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .toolbar, .splash-overlay, .modal-backdrop { display: none !important; }
+    .page-container {
+      width: 100% !important;
+      height: 271mm !important;
+      min-height: 271mm !important;
+      max-height: 271mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      gap: 3.5px !important;
+      overflow: hidden !important;
+      page-break-after: avoid !important;
+      break-after: avoid !important;
+    }
+    .header-section {
+      padding: 5px 10px !important;
+      gap: 12px !important;
+      border: 1.5pt solid #0f3d68 !important;
+    }
+    .photo-box {
+      width: 124px !important;
+      min-width: 124px !important;
+      height: 92px !important;
+      border: 1.2pt solid #475569 !important;
+    }
+    .doctor-name-row { padding-bottom: 3.5px !important; margin-bottom: 5px !important; gap: 8px !important; }
+    .doctor-name { font-size: 20pt !important; }
+    .doctor-dept { font-size: 12pt !important; padding: 2px 10px !important; }
+    .info-list { font-size: 12pt !important; gap: 4.5px !important; }
+    .info-list li { line-height: 1.38 !important; }
+    .grid-2 { gap: 6px !important; }
+    .exp-grid { gap: 10px !important; }
+    .section-header, .clinic-title { font-size: 12.8pt !important; padding: 3px 9px !important; }
+    .edu-header { font-size: 12.6pt !important; padding: 3px 9px !important; }
+    .section-body, .clinic-content, .edu-body { font-size: 11.2pt !important; padding: 4px 9px !important; }
+    .clinic-content { gap: 4.5px !important; justify-content: space-between !important; }
+    .clean-list { gap: 2.5px !important; }
+    .clean-list li { line-height: 1.32 !important; padding-left: 13px !important; }
+    .clean-list li::before { font-size: 11.4pt !important; }
+    .time-block { padding: 4px 8px !important; }
+    .time-label { font-size: 11.8pt !important; margin-bottom: 2px !important; }
+    .time-text { font-size: 11.4pt !important; line-height: 1.38 !important; }
+    .xray-note { font-size: 10.4pt !important; padding: 1.5px 6px !important; margin-top: 3px !important; }
+
+    .clinic-contact-block {
+      padding: 4px 8px !important;
+      gap: 3.5px !important;
+      box-shadow: none !important;
+    }
+    .contact-row + .contact-row { padding-top: 3.5px !important; }
+    .contact-icon { width: 12px !important; height: 12px !important; margin-top: 2.5px !important; }
+    .contact-text { flex-direction: row !important; align-items: baseline !important; gap: 4px !important; }
+    .contact-label { font-size: 10.5pt !important; color: #000000 !important; margin-bottom: 0 !important; }
+    .contact-label::after { content: "："; }
+    .contact-value, .contact-value.phone-num { font-size: 11pt !important; line-height: 1.36 !important; }
+    .action-chip { display: none !important; }
+
+    .specialty-row { gap: 4.5px !important; }
+    .tags-text { font-size: 11.2pt !important; padding: 4.5px 8px !important; line-height: 1.42 !important; }
+    .feature-title { font-size: 11.8pt !important; margin-bottom: 3px !important; }
+    .feature-cards { gap: 6px !important; }
+    .feature-item { font-size: 10.8pt !important; padding: 4.5px 7px !important; line-height: 1.36 !important; }
+    .feature-item strong { font-size: 11.4pt !important; margin-bottom: 2px !important; }
+    .header-section, .section-box, .clinic-card, .edu-box { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 啟動歡迎畫面：蘇志光醫師專業診治病人動畫，播放約 3.8 秒後進入主頁 -->
+  <div id="splashScreen" class="splash-overlay hidden" role="dialog" aria-modal="true" aria-label="蘇志光醫師專業診治病人啟動動畫">
+    <div class="splash-scene-card">
+      <svg class="splash-scene-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-label="蘇志光醫師專業聽診診治病人動畫">
+        <defs>
+          <linearGradient id="clinicBgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#e8f3fc"/>
+            <stop offset="70%" stop-color="#f4faf9"/>
+            <stop offset="100%" stop-color="#dfecea"/>
+          </linearGradient>
+          <linearGradient id="coatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#e2e8f0"/>
+          </linearGradient>
+          <linearGradient id="patientShirt" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1a568e"/>
+            <stop offset="100%" stop-color="#0f3d68"/>
+          </linearGradient>
+          <linearGradient id="ecgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0d685e" stop-opacity="0.1"/>
+            <stop offset="50%" stop-color="#0d9488" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.95"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 診間背景 -->
+        <rect x="0" y="0" width="320" height="220" rx="18" fill="url(#clinicBgGrad)"/>
+
+        <!-- 柔和裝飾圓 -->
+        <circle cx="275" cy="48" r="38" fill="#0d685e" opacity="0.06"/>
+        <circle cx="48" cy="170" r="46" fill="#0f3d68" opacity="0.06"/>
+
+        <!-- 診間螢幕與流動心電圖 (ECG) -->
+        <g transform="translate(118, 16)">
+          <rect x="0" y="0" width="176" height="44" rx="10" fill="#0b2d4d" stroke="#1a568e" stroke-width="2"/>
+          <!-- 細格線 -->
+          <line x1="0" y1="22" x2="176" y2="22" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <line x1="44" y1="0" x2="44" y2="44" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <line x1="88" y1="0" x2="88" y2="44" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <line x1="132" y1="0" x2="132" y2="44" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <!-- 動態心電圖波形 -->
+          <path class="anim-ecg-line" d="M8,25 L34,25 L42,20 L48,29 L56,9 L64,37 L72,22 L80,25 L108,25 L116,19 L122,29 L130,10 L138,36 L146,23 L154,25 L168,25"
+                fill="none" stroke="url(#ecgGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 螢幕右上綠點 -->
+          <circle cx="163" cy="10" r="3" fill="#34d399"/>
+        </g>
+
+        <!-- 左上角 Dr.SU 專業胸章（字體稍微放大） -->
+        <g class="anim-float-badge">
+          <rect x="14" y="17" width="96" height="34" rx="9" fill="#0f3d68"/>
+          <circle cx="30" cy="34" r="6.5" fill="#0d685e" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M30 30.8 L30 37.2 M26.8 34 L33.2 34" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
+          <text x="43" y="40" fill="#ffffff" font-family="Arial, Microsoft JhengHei, sans-serif" font-size="15.5" font-weight="900" letter-spacing="0.5">Dr.SU</text>
+        </g>
+
+        <!-- 地面/診療桌基準線 -->
+        <rect x="18" y="192" width="284" height="10" rx="5" fill="#cbd5e1"/>
+
+        <!-- 病人（右側，坐於診療椅） -->
+        <g class="anim-patient">
+          <!-- 椅背 -->
+          <rect x="242" y="114" width="12" height="78" rx="6" fill="#475569"/>
+          <!-- 身體與上衣（隨呼吸起伏） -->
+          <g class="anim-patient-chest">
+            <path d="M188,128 C188,118 200,114 214,114 C230,114 242,122 242,140 L242,192 L182,192 L182,146 C182,136 184,131 188,128 Z" fill="url(#patientShirt)"/>
+            <!-- 領口 -->
+            <path d="M202,115 L212,127 L224,115" fill="#f1f5f9"/>
+          </g>
+          <!-- 病人頭部 -->
+          <circle cx="212" cy="86" r="21" fill="#f5d0b5"/>
+          <!-- 頭髮 -->
+          <path d="M191,82 C192,62 232,62 233,82 C228,72 204,70 191,82 Z" fill="#334155"/>
+          <!-- 微笑五官（安心感） -->
+          <circle cx="204" cy="86" r="2.2" fill="#1e293b"/>
+          <path d="M202,94 Q206,97 210,94" fill="none" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- 病人雙手自然放鬆 -->
+          <path d="M228,136 L212,168 L194,168" fill="none" stroke="#f5d0b5" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+
+        <!-- 聽診處發出的脈衝光波 -->
+        <circle class="anim-pulse-ring anim-pulse-ring-1" cx="170" cy="140" r="14" fill="none" stroke="#0d9488" stroke-width="3"/>
+        <circle class="anim-pulse-ring anim-pulse-ring-2" cx="170" cy="140" r="14" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+
+        <!-- 蘇志光醫師（左側，專業白袍聽診） -->
+        <g class="anim-doctor">
+          <!-- 醫師身體與白袍 -->
+          <path d="M62,126 C62,114 78,108 100,108 C122,108 134,118 134,136 L134,192 L60,192 Z" fill="url(#coatGrad)" stroke="#cbd5e1" stroke-width="1.5"/>
+          <!-- 內搭深青襯衫與領帶 -->
+          <path d="M90,108 L103,146 L114,108 Z" fill="#0d685e"/>
+          <path d="M100,111 L104,111 L106,142 L102,148 L98,142 Z" fill="#fbbf24"/>
+          <!-- 醫師胸前口袋與名牌 -->
+          <rect x="74" y="142" width="22" height="10" rx="2" fill="#0f3d68"/>
+          <line x1="78" y1="147" x2="92" y2="147" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+
+          <!-- 醫師頭部（輕微點頭專注傾聽） -->
+          <g class="anim-doctor-head">
+            <circle cx="105" cy="84" r="22" fill="#f6d2b6"/>
+            <!-- 整齊深髮 -->
+            <path d="M83,81 C83,59 127,59 127,82 C121,71 96,68 83,81 Z" fill="#1e293b"/>
+            <!-- 專業眼鏡 -->
+            <circle cx="111" cy="83" r="6" fill="none" stroke="#0f3d68" stroke-width="2"/>
+            <line x1="117" y1="83" x2="124" y2="83" stroke="#0f3d68" stroke-width="2"/>
+            <circle cx="112" cy="83" r="1.9" fill="#0f172a"/>
+            <!-- 溫和微笑 -->
+            <path d="M107,93 Q112,96 117,92" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+
+          <!-- 醫師手臂與聽診器動態動作 -->
+          <g class="anim-doctor-arm">
+            <!-- 右臂白袍袖 -->
+            <path d="M114,122 L148,138 L166,140" fill="none" stroke="#ffffff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M114,122 L148,138 L166,140" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- 手部 -->
+            <circle cx="166" cy="140" r="6.5" fill="#f6d2b6"/>
+            <!-- 聽診器導管（從醫師耳朵延伸至聽診頭） -->
+            <path d="M98,90 C94,116 118,128 138,132 C152,135 162,138 170,140" fill="none" stroke="#0f3d68" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- 聽診器胸件圓盤 -->
+            <circle cx="171" cy="140" r="7.5" fill="#0d685e" stroke="#fbbf24" stroke-width="2.5"/>
+            <circle cx="171" cy="140" r="2.5" fill="#ffffff"/>
+          </g>
+        </g>
+
+        <!-- 安心醫療小閃光 -->
+        <g class="anim-sparkle anim-sparkle-1" transform="translate(152, 92)">
+          <path d="M0,-8 L2,-2 L8,0 L2,2 L0,8 L-2,2 L-8,0 L-2,-2 Z" fill="#fbbf24"/>
+        </g>
+        <g class="anim-sparkle anim-sparkle-2" transform="translate(186, 108)">
+          <path d="M0,-6 L1.5,-1.5 L6,0 L1.5,1.5 L0,6 L-1.5,1.5 L-6,0 L-1.5,-1.5 Z" fill="#0d9488"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="splash-badge-tag">
+      <span class="splash-badge-dot"></span>
+      <span>專業胸腔聽診・用心守護健康</span>
+    </div>
+
+    <div class="splash-progress-track">
+      <div class="splash-progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- 設定彈窗（手機 / 平板 / 電腦 4 級字體調整） -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="shortcut-modal">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">顯示設定</h2>
+        <button type="button" class="modal-close" aria-label="關閉" onclick="closeSettingsModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="setting-group-label">字體大小（適用手機、平板、電腦）</div>
+          <div class="setting-hint">點擊下方按鈕可即時調整全頁文字大小，系統會自動記住您的設定。</div>
+        </div>
+
+        <div class="font-size-grid" role="group" aria-label="字體大小選擇">
+          <button type="button" class="font-option-btn" data-size="sm" onclick="setFontSize('sm')">
+            <span class="font-sample">A</span>
+            <span class="font-label">小</span>
+          </button>
+          <button type="button" class="font-option-btn active" data-size="md" onclick="setFontSize('md')">
+            <span class="font-sample">A</span>
+            <span class="font-label">標準</span>
+          </button>
+          <button type="button" class="font-option-btn" data-size="lg" onclick="setFontSize('lg')">
+            <span class="font-sample">A</span>
+            <span class="font-label">大</span>
+          </button>
+          <button type="button" class="font-option-btn" data-size="xl" onclick="setFontSize('xl')">
+            <span class="font-sample">A</span>
+            <span class="font-label">特大</span>
+          </button>
+        </div>
+
+        <div class="font-preview-box">
+          <strong>預覽文字：</strong>蘇志光醫師－呼吸胸腔科、一般內科門診與胸部 X 光檢查時間。
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-preview" onclick="setFontSize('md')">恢復標準大小</button>
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeSettingsModal()">完成並關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 桌面捷徑安裝彈窗 -->
+  <div id="shortcutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle" onclick="if(event.target===this) closeShortcutModal()">
+    <div class="shortcut-modal">
+      <div class="modal-header">
+        <h2 id="shortcutModalTitle">安裝桌面捷徑</h2>
+        <button type="button" class="modal-close" aria-label="關閉" onclick="closeShortcutModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-preview">
+          <div class="modal-preview-icon">
+            <!-- 最新版 Dr.SU + 聽診器 SVG 圖示（整体微靠左上、右下角明顯預留空間） -->
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="Dr.SU 聽診器桌面圖示">
+              <defs>
+                <linearGradient id="bgDrSuModal" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#062244"/>
+                  <stop offset="52%" stop-color="#0a4c5e"/>
+                  <stop offset="100%" stop-color="#0b6e63"/>
+                </linearGradient>
+                <radialGradient id="glowTealModal" cx="50%" cy="44%" r="48%">
+                  <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#0a4c5e" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="tubeGradModal" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#cbd5e1"/>
+                  <stop offset="45%" stop-color="#334155"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+                <linearGradient id="metalGradModal" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f8fafc"/>
+                  <stop offset="50%" stop-color="#94a3b8"/>
+                  <stop offset="100%" stop-color="#e2e8f0"/>
+                </linearGradient>
+                <linearGradient id="textGradModal" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#e2e8f0"/>
+                </linearGradient>
+                <filter id="drSuShadowModal" x="-15%" y="-15%" width="130%" height="140%">
+                  <feDropShadow dx="0" dy="3.5" stdDeviation="2.5" flood-color="#041529" flood-opacity="0.72"/>
+                </filter>
+              </defs>
+              <!-- 圓角漸層底色 -->
+              <rect x="0" y="0" width="200" height="200" rx="44" fill="url(#bgDrSuModal)"/>
+              <!-- 內層柔光邊框 -->
+              <rect x="5" y="5" width="190" height="190" rx="40" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+              <circle cx="94" cy="88" r="76" fill="url(#glowTealModal)"/>
+
+              <!-- 主視覺群組：整體微靠左上、右下角預留充足空間避開瀏覽器角標 -->
+              <g transform="translate(10, 6) scale(0.84)">
+                <!-- 背景雙同心細環 -->
+                <circle cx="98" cy="92" r="64" fill="none" stroke="rgba(204,251,241,0.16)" stroke-width="2"/>
+                <circle cx="98" cy="92" r="50" fill="none" stroke="rgba(204,251,241,0.11)" stroke-width="1.5"/>
+
+                <!-- 右上角醫療十字 -->
+                <g transform="translate(138, 42)" opacity="0.92">
+                  <rect x="-4" y="-12" width="8" height="24" rx="2" fill="#5eead4"/>
+                  <rect x="-12" y="-4" width="24" height="8" rx="2" fill="#5eead4"/>
+                </g>
+
+                <!-- 左下微弱心電脈衝 -->
+                <path d="M52,126 H64 L69,117 L75,134 L80,122 L84,126 H95" fill="none" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+
+                <!-- 聽診器耳掛金屬管 -->
+                <path d="M36,68 C29,56 38,44 47,48" fill="none" stroke="url(#metalGradModal)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M72,68 C79,56 70,44 61,48" fill="none" stroke="url(#metalGradModal)" stroke-width="5" stroke-linecap="round"/>
+                <!-- 聽診器耳塞 -->
+                <ellipse cx="48" cy="48" rx="5.5" ry="4" transform="rotate(-12 48 48)" fill="#0f2942"/>
+                <ellipse cx="60" cy="48" rx="5.5" ry="4" transform="rotate(12 60 48)" fill="#0f2942"/>
+
+                <!-- 聽診器 Y 型與導管（環繞左側至下方） -->
+                <path d="M36,68 C31,94 38,112 54,116 C70,112 77,94 72,68" fill="none" stroke="url(#metalGradModal)" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M54,116 C52,146 66,154 90,148 C108,143 116,128 134,132" fill="none" stroke="#0f172a" stroke-width="7.2" stroke-linecap="round"/>
+                <path d="M54,116 C52,146 66,154 90,148 C108,143 116,128 134,132" fill="none" stroke="#334155" stroke-width="4.2" stroke-linecap="round"/>
+
+                <!-- 聽診器金屬胸件圓盤（內縮避開右下角） -->
+                <g transform="translate(138, 134)">
+                  <circle cx="0" cy="0" r="16.5" fill="url(#metalGradModal)" stroke="#0f2942" stroke-width="1.5"/>
+                  <circle cx="0" cy="0" r="11" fill="#0d685e"/>
+                  <circle cx="0" cy="0" r="8.2" fill="#e2e8f0"/>
+                  <circle cx="0" cy="0" r="3" fill="#0f2942"/>
+                </g>
+
+                <!-- 置中稍微向上移動的純白立體高對比 Dr.SU 大字 -->
+                <text x="102" y="106" text-anchor="middle" fill="url(#textGradModal)" filter="url(#drSuShadowModal)"
+                      font-family="Arial, 'Microsoft JhengHei', sans-serif" font-size="50" font-weight="900" letter-spacing="0.5">Dr.SU</text>
+              </g>
+            </svg>
+          </div>
+          <div class="modal-preview-text">
+            <strong>蘇志光醫師-個人網頁</strong>
+            <span>點擊手機主畫面捷徑後，播放「蘇志光醫師專業診治病人」動畫約 3.8 秒後自動進入主頁。</span>
+          </div>
+        </div>
+
+        <div class="install-steps">
+          <div><strong>Android（Chrome）：</strong>點擊下方「立即加到主畫面」，或點瀏覽器右上角「⋮」→「加到主畫面 / 安裝應用程式」。</div>
+          <div><strong>iPhone / iPad（Safari）：</strong>點底部「分享」按鈕（方框加向上箭頭）→ 選擇「加入主畫面」→ 點「新增」。</div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="nativeInstallBtn" class="modal-btn modal-btn-install" onclick="triggerInstallPrompt()">立即加到手機主畫面</button>
+          <button type="button" class="modal-btn" style="background:#d97706;color:#ffffff;" onclick="downloadDesktopIcon()">下載桌面小圖 (PNG)</button>
+          <button type="button" class="modal-btn modal-btn-preview" onclick="previewSplashFromModal()">預覽診治動畫（約 3.8 秒）</button>
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeShortcutModal()">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 螢幕操作列 -->
+  <div class="toolbar" role="region" aria-label="頁面操作工具列">
+    <div class="toolbar-title">蘇志光醫師個人網頁</div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-settings" id="settingsBtn" onclick="openSettingsModal()" title="調整字體大小設定">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        設定
+      </button>
+      <button type="button" class="btn btn-shortcut" id="shortcutBtn" onclick="openShortcutModal()" title="將網頁安裝到手機主畫面">
+        <!-- 工具列按鈕小圖：同步更新為 Dr.SU + 聽診器設計 -->
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="bgDrSuBtn" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#062244"/>
+              <stop offset="52%" stop-color="#0a4c5e"/>
+              <stop offset="100%" stop-color="#0b6e63"/>
+            </linearGradient>
+            <linearGradient id="metalGradBtn" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="200" height="200" rx="44" fill="url(#bgDrSuBtn)"/>
+          <g transform="translate(10, 6) scale(0.84)">
+            <circle cx="98" cy="92" r="64" fill="none" stroke="rgba(204,251,241,0.18)" stroke-width="2.5"/>
+            <g transform="translate(138, 42)" opacity="0.95">
+              <rect x="-4" y="-12" width="8" height="24" rx="2" fill="#5eead4"/>
+              <rect x="-12" y="-4" width="24" height="8" rx="2" fill="#5eead4"/>
+            </g>
+            <path d="M52,126 H64 L69,117 L75,134 L80,122 L84,126 H95" fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+            <path d="M36,68 C29,56 38,44 47,48" fill="none" stroke="url(#metalGradBtn)" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M72,68 C79,56 70,44 61,48" fill="none" stroke="url(#metalGradBtn)" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M36,68 C31,94 38,112 54,116 C70,112 77,94 72,68" fill="none" stroke="url(#metalGradBtn)" stroke-width="5" stroke-linecap="round"/>
+            <path d="M54,116 C52,146 66,154 90,148 C108,143 116,128 134,132" fill="none" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+            <g transform="translate(138, 134)">
+              <circle cx="0" cy="0" r="16.5" fill="url(#metalGradBtn)"/>
+              <circle cx="0" cy="0" r="10.5" fill="#0d685e"/>
+              <circle cx="0" cy="0" r="7.5" fill="#e2e8f0"/>
+            </g>
+            <text x="102" y="106" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="50" font-weight="900">Dr.SU</text>
+          </g>
+        </svg>
+        桌面捷徑
+      </button>
+      <button type="button" class="btn btn-fullscreen" id="fullscreenBtn" onclick="toggleFullscreen()">全螢幕</button>
+      <button type="button" class="btn btn-screenshot" id="screenshotBtn" onclick="captureScreenshot()">截圖</button>
+      <button type="button" class="btn" onclick="window.print()">列印 / PDF</button>
+    </div>
+  </div>
+
+  <!-- A4 主頁面 -->
+  <main class="page-container" id="captureTarget">
+
+    <!-- 1. 頁首：基本資料與相片 -->
+    <header class="header-section">
+      <div class="photo-box">
+        <img id="doctorPhoto" src="data:image/jpeg;base64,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" alt="蘇志光醫師相片">
+      </div>
+
+      <div class="doctor-info">
+        <div class="doctor-name-row">
+          <h1 class="doctor-name">蘇志光 醫師</h1>
+          <span class="doctor-dept">科別：呼吸胸腔科、一般內科</span>
+        </div>
+        <ul class="info-list">
+          <li>
+            <span class="info-label">學歷：</span>
+            <span class="info-value">中國醫藥大學－中西醫學士</span>
+          </li>
+          <li>
+            <span class="info-label">專科：</span>
+            <span class="info-value">內科專科醫師、胸腔專科醫師、重症醫學專科醫師</span>
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- 2. 臨床經歷與認證資格 -->
+    <section class="section-box" aria-label="臨床經歷與專業認證">
+      <div class="section-header">臨床經歷與專業認證</div>
+      <div class="section-body exp-grid">
+        <ul class="clean-list">
+          <li>國泰綜合醫院－呼吸胸腔科主治醫師</li>
+          <li>內湖國泰診所－呼吸胸腔科主治醫師</li>
+          <li>梅約內科診所－內科主治醫師</li>
+          <li>勞工體格與健康檢查醫師</li>
+        </ul>
+        <ul class="clean-list accent-bullet">
+          <li>糖尿病共同照護網醫師</li>
+          <li>慢性腎臟病整合照護醫師</li>
+          <li>血液透析醫師</li>
+          <li>居家醫療訪視醫師</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. 門診與胸部X光檢查時間 -->
+    <section class="grid-2" aria-label="門診與胸部X光檢查時間">
+      <!-- 梅約內科診所 -->
+      <div class="clinic-card">
+        <div class="clinic-title">梅約內科診所－門診與檢查時間</div>
+        <div class="clinic-content">
+          <div class="time-block">
+            <div class="time-label">門診時間：</div>
+            <div class="time-text">
+              星期一（下午）15:00～18:00<br>
+              星期二（上午）09:00～12:30
+            </div>
+          </div>
+          <div class="time-block">
+            <div class="time-label">胸部 X 光檢查時間：</div>
+            <div class="time-text">
+              星期一（下午）15:00～16:20<br>
+              星期二（上午）09:00～12:00
+            </div>
+            <div class="xray-note">★ 當日檢查，立即胸部 X 光報告解說</div>
+          </div>
+          <div class="clinic-contact-block">
+            <div class="contact-row">
+              <div class="contact-info-group">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <div class="contact-text">
+                  <span class="contact-label">診所地址</span>
+                  <span class="contact-value">台北市大同區長安西路88號</span>
+                </div>
+              </div>
+              <a class="action-chip chip-nav" href="https://www.google.com/maps/search/?api=1&query=台北市大同區長安西路88號" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+                地圖導航
+              </a>
+            </div>
+            <div class="contact-row">
+              <div class="contact-info-group">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                <div class="contact-text">
+                  <span class="contact-label">預約電話</span>
+                  <span class="contact-value phone-num">(02) 2555-7728</span>
+                </div>
+              </div>
+              <a class="action-chip chip-call" href="tel:0225557728">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                立即撥打
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 內湖國泰診所 -->
+      <div class="clinic-card neihu">
+        <div class="clinic-title">內湖國泰診所－門診與檢查時間</div>
+        <div class="clinic-content">
+          <div class="time-block">
+            <div class="time-label">門診時間：</div>
+            <div class="time-text">
+              星期五（夜間）17:30～21:00
+            </div>
+          </div>
+          <div class="time-block">
+            <div class="time-label">胸部 X 光檢查時間：</div>
+            <div class="time-text">
+              星期五（夜間）17:30～20:30
+            </div>
+            <div class="xray-note">★ 當日檢查，立即胸部 X 光報告解說</div>
+          </div>
+          <div class="clinic-contact-block">
+            <div class="contact-row">
+              <div class="contact-info-group">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <div class="contact-text">
+                  <span class="contact-label">診所地址</span>
+                  <span class="contact-value">台北市內湖區瑞光路337號</span>
+                </div>
+              </div>
+              <a class="action-chip chip-nav" href="https://www.google.com/maps/search/?api=1&query=台北市內湖區瑞光路337號" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+                地圖導航
+              </a>
+            </div>
+            <div class="contact-row">
+              <div class="contact-info-group">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                <div class="contact-text">
+                  <span class="contact-label">預約電話</span>
+                  <span class="contact-value phone-num">(02) 8797-2121</span>
+                </div>
+              </div>
+              <a class="action-chip chip-call" href="tel:0287972121">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                立即撥打
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 症狀評估與就醫指引 -->
+    <section class="grid-2" aria-label="症狀評估與就醫指引">
+      <div class="edu-box">
+        <div class="edu-header">哪些人須接受胸部 X 光檢查？</div>
+        <div class="edu-body">
+          <ul class="clean-list">
+            <li>感冒發燒疑似併發肺炎。</li>
+            <li>咳嗽大於 2 週。</li>
+            <li>咳血、胸痛、呼吸困難。</li>
+            <li>有肺癌家族史。</li>
+            <li>三高慢性病人之心肺評估。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="edu-box asthma">
+        <div class="edu-header">哪些人須懷疑氣喘發作？</div>
+        <div class="edu-body">
+          <ul class="clean-list accent-bullet">
+            <li>經常感冒且長期咳嗽。</li>
+            <li>患有過敏性鼻炎且長期咳嗽。</li>
+            <li>氣候變冷時容易斷續咳嗽。</li>
+            <li>飲用冰涼飲料或食物時容易斷續咳嗽。</li>
+            <li>氣候變冷會覺得胸悶、呼吸喘。</li>
+            <li>運動時會覺得胸悶、呼吸喘。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 主治項目與特色專長 -->
+    <section class="section-box accent-box" aria-label="主治項目與特色專長">
+      <div class="section-header accent-header">主治項目與特色專長</div>
+      <div class="section-body specialty-row">
+        <div class="tags-text">
+          <strong>主治項目：</strong>高血壓、高血脂、糖尿病、痛風、慢性腎臟病、泌尿道感染、氣喘、過敏性鼻炎、肺結節諮詢、咳嗽、胸痛、呼吸困難、感冒、支氣管炎、胃食道逆流、腸胃炎、消化不良、脹氣、便秘、成人健檢、癌症篩檢。
+        </div>
+        <div>
+          <span class="feature-title">特色專長（整合照護與藥物諮詢）：</span>
+          <div class="feature-cards">
+            <div class="feature-item">
+              <strong>過敏與呼吸道整合照護</strong>
+              氣喘、過敏性鼻炎、皮膚過敏－藥物整合諮詢及治療
+            </div>
+            <div class="feature-item">
+              <strong>三高與代謝整合照護</strong>
+              高血壓、高血脂、高血糖、痛風－藥物整合諮詢及治療
+            </div>
+            <div class="feature-item">
+              <strong>高齡多重用藥整合</strong>
+              中高齡多重慢性病－藥物整合諮詢及治療
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================
+       字體大小 4 級設定（小 / 標準 / 大 / 特大）
+       ========================================================= */
+    const FONT_SIZE_KEY = 'drsu_font_size_level';
+    const VALID_FONT_SIZES = ['sm', 'md', 'lg', 'xl'];
+
+    function applyFontSize(size) {
+      const level = VALID_FONT_SIZES.includes(size) ? size : 'md';
+      document.documentElement.setAttribute('data-font-size', level);
+      document.querySelectorAll('.font-option-btn').forEach(function (btn) {
+        const isActive = btn.getAttribute('data-size') === level;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
+    function setFontSize(size) {
+      const level = VALID_FONT_SIZES.includes(size) ? size : 'md';
+      applyFontSize(level);
+      try {
+        localStorage.setItem(FONT_SIZE_KEY, level);
+      } catch (e) {
+        console.warn('無法儲存字體設定:', e);
+      }
+    }
+
+    function loadSavedFontSize() {
+      try {
+        const saved = localStorage.getItem(FONT_SIZE_KEY);
+        applyFontSize(saved || 'md');
+      } catch (e) {
+        applyFontSize('md');
+      }
+    }
+
+    function openSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeSettingsModal();
+        closeShortcutModal();
+      }
+    });
+
+    /* =========================================================
+       動態生成最新版 Dr.SU + 聽診器 PNG 圖示與 Web App Manifest
+       （外圍與右下角預留安全空間，避開 Google / 瀏覽器角標）
+       ========================================================= */
+    function drawRoundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function generateDrSuIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = size / 200;
+
+      // 滿版高對比漸層底色（深海軍藍 → 翠青綠）
+      const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+      bgGrad.addColorStop(0, '#062244');
+      bgGrad.addColorStop(0.52, '#0a4c5e');
+      bgGrad.addColorStop(1, '#0b6e63');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // 柔和青色中心光暈
+      const glow = ctx.createRadialGradient(94 * s, 88 * s, 8 * s, 94 * s, 88 * s, 84 * s);
+      glow.addColorStop(0, 'rgba(45, 212, 191, 0.34)');
+      glow.addColorStop(1, 'rgba(10, 76, 94, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, size, size);
+
+      // 安全區內容：微靠左上並縮放 0.84，外圍與右下角明顯預留空間
+      ctx.save();
+      ctx.translate(10 * s, 6 * s);
+      ctx.scale(0.84, 0.84);
+
+      // 背景雙同心細環
+      ctx.strokeStyle = 'rgba(204, 251, 241, 0.16)';
+      ctx.lineWidth = 2 * s;
+      ctx.beginPath();
+      ctx.arc(98 * s, 92 * s, 64 * s, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(204, 251, 241, 0.11)';
+      ctx.lineWidth = 1.5 * s;
+      ctx.beginPath();
+      ctx.arc(98 * s, 92 * s, 50 * s, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 右上角醫療十字
+      ctx.fillStyle = 'rgba(94, 234, 212, 0.92)';
+      drawRoundRectPath(ctx, 134 * s, 30 * s, 8 * s, 24 * s, 2 * s);
+      ctx.fill();
+      drawRoundRectPath(ctx, 126 * s, 38 * s, 24 * s, 8 * s, 2 * s);
+      ctx.fill();
+
+      // 左下微弱心電脈衝波形
+      ctx.strokeStyle = 'rgba(94, 234, 212, 0.72)';
+      ctx.lineWidth = 2.6 * s;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(52 * s, 126 * s);
+      ctx.lineTo(64 * s, 126 * s);
+      ctx.lineTo(69 * s, 117 * s);
+      ctx.lineTo(75 * s, 134 * s);
+      ctx.lineTo(80 * s, 122 * s);
+      ctx.lineTo(84 * s, 126 * s);
+      ctx.lineTo(95 * s, 126 * s);
+      ctx.stroke();
+
+      // 聽診器耳掛金屬管漸層
+      const metalGrad = ctx.createLinearGradient(30 * s, 44 * s, 150 * s, 150 * s);
+      metalGrad.addColorStop(0, '#f8fafc');
+      metalGrad.addColorStop(0.5, '#94a3b8');
+      metalGrad.addColorStop(1, '#e2e8f0');
+
+      ctx.strokeStyle = metalGrad;
+      ctx.lineWidth = 5 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(36 * s, 68 * s);
+      ctx.bezierCurveTo(29 * s, 56 * s, 38 * s, 44 * s, 47 * s, 48 * s);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(72 * s, 68 * s);
+      ctx.bezierCurveTo(79 * s, 56 * s, 70 * s, 44 * s, 61 * s, 48 * s);
+      ctx.stroke();
+
+      // 聽診器耳塞
+      ctx.fillStyle = '#0f2942';
+      ctx.beginPath();
+      ctx.ellipse(48 * s, 48 * s, 5.5 * s, 4 * s, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(60 * s, 48 * s, 5.5 * s, 4 * s, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 聽診器 Y 型耳掛下半部
+      ctx.strokeStyle = metalGrad;
+      ctx.lineWidth = 4.5 * s;
+      ctx.beginPath();
+      ctx.moveTo(36 * s, 68 * s);
+      ctx.bezierCurveTo(31 * s, 94 * s, 38 * s, 112 * s, 54 * s, 116 * s);
+      ctx.bezierCurveTo(70 * s, 112 * s, 77 * s, 94 * s, 72 * s, 68 * s);
+      ctx.stroke();
+
+      // 聽診器深色軟管（環繞左側至下方）
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 7.2 * s;
+      ctx.beginPath();
+      ctx.moveTo(54 * s, 116 * s);
+      ctx.bezierCurveTo(52 * s, 146 * s, 66 * s, 154 * s, 90 * s, 148 * s);
+      ctx.bezierCurveTo(108 * s, 143 * s, 116 * s, 128 * s, 134 * s, 132 * s);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4.2 * s;
+      ctx.beginPath();
+      ctx.moveTo(54 * s, 116 * s);
+      ctx.bezierCurveTo(52 * s, 146 * s, 66 * s, 154 * s, 90 * s, 148 * s);
+      ctx.bezierCurveTo(108 * s, 143 * s, 116 * s, 128 * s, 134 * s, 132 * s);
+      ctx.stroke();
+
+      // 聽診器金屬胸件圓盤（內縮避開右下角）
+      ctx.save();
+      ctx.translate(138 * s, 134 * s);
+      ctx.fillStyle = metalGrad;
+      ctx.strokeStyle = '#0f2942';
+      ctx.lineWidth = 1.5 * s;
+      ctx.beginPath();
+      ctx.arc(0, 0, 16.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#0d685e';
+      ctx.beginPath();
+      ctx.arc(0, 0, 11 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8.2 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f2942';
+      ctx.beginPath();
+      ctx.arc(0, 0, 3 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 置中稍微向上移動的純白立體高對比 Dr.SU 大字
+      const textGrad = ctx.createLinearGradient(0, 66 * s, 0, 110 * s);
+      textGrad.addColorStop(0, '#ffffff');
+      textGrad.addColorStop(1, '#e2e8f0');
+
+      ctx.shadowColor = 'rgba(4, 21, 41, 0.72)';
+      ctx.shadowBlur = 5 * s;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 3 * s;
+      ctx.fillStyle = textGrad;
+      ctx.font = `900 ${Math.round(50 * s)}px Arial, "Microsoft JhengHei", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('Dr.SU', 102 * s, 106 * s);
+
+      ctx.restore();
+      return canvas.toDataURL('image/png');
+    }
+
+    function setupPwaAssets() {
+      try {
+        const icon192 = generateDrSuIconDataUrl(192);
+        const icon512 = generateDrSuIconDataUrl(512);
+        const appleIcon = document.getElementById('appleTouchIcon');
+        const favicon = document.getElementById('appFavicon');
+        if (appleIcon) appleIcon.href = icon192;
+        if (favicon) favicon.href = icon192;
+
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
+        const manifest = {
+          name: '蘇志光醫師-個人網頁',
+          short_name: '蘇志光醫師',
+          description: '蘇志光醫師門診、X光檢查時間與個人簡介',
+          start_url: baseUrl + '?launch=homescreen',
+          display: 'standalone',
+          background_color: '#0f3d68',
+          theme_color: '#0f3d68',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('appManifest');
+        if (manifestLink) {
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+        }
+      } catch (e) {
+        console.warn('PWA assets setup skipped:', e);
+      }
+    }
+
+    /* =========================================================
+       啟動畫面控制（播放診治病人動畫約 3.8 秒後進入主頁）
+       ========================================================= */
+    const SPLASH_DURATION_MS = 3800;
+    let splashTimer = null;
+
+    /* =========================================================
+       下載桌面小圖 (PNG 512x512)
+       ========================================================= */
+    function downloadDesktopIcon() {
+      try {
+        const iconUrl = generateDrSuIconDataUrl(512);
+        const link = document.createElement('a');
+        link.download = '蘇志光醫師_桌面小圖.png';
+        link.href = iconUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (e) {
+        console.error('下載桌面小圖失敗:', e);
+        alert('下載桌面小圖失敗，請稍後再試。');
+      }
+    }
+
+    function showSplashScreen(durationMs = SPLASH_DURATION_MS) {
+      const splash = document.getElementById('splashScreen');
+      if (!splash) return;
+      if (splashTimer) clearTimeout(splashTimer);
+
+      splash.classList.remove('hidden', 'active');
+      void splash.offsetWidth;
+      splash.classList.add('active');
+
+      splashTimer = setTimeout(function () {
+        splash.classList.add('hidden');
+        splash.classList.remove('active');
+      }, durationMs);
+    }
+
+    function isLaunchedFromShortcut() {
+      const params = new URLSearchParams(window.location.search);
+      const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+      const isIosStandalone = window.navigator.standalone === true;
+      return params.get('launch') === 'homescreen' || isStandalone || isIosStandalone;
+    }
+
+    /* =========================================================
+       桌面捷徑安裝彈窗與 beforeinstallprompt 支援
+       ========================================================= */
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function openShortcutModal() {
+      const modal = document.getElementById('shortcutModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeShortcutModal() {
+      const modal = document.getElementById('shortcutModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    async function triggerInstallPrompt() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          closeShortcutModal();
+        }
+      } else {
+        alert('請使用手機瀏覽器選單操作：\n\n• iPhone / iPad（Safari）：點底部「分享」→「加入主畫面」\n• Android（Chrome）：點右上角「⋮」→「加到主畫面 / 安裝應用程式」\n\n加入後從手機桌面點擊捷徑，即會播放蘇志光醫師專業診治病人動畫約 3.8 秒後自動進入主頁。');
+      }
+    }
+
+    function previewSplashFromModal() {
+      closeShortcutModal();
+      showSplashScreen(SPLASH_DURATION_MS);
+    }
+
+    /* =========================================================
+       初始化
+       ========================================================= */
+    loadSavedFontSize();
+    setupPwaAssets();
+    if (isLaunchedFromShortcut()) {
+      showSplashScreen(SPLASH_DURATION_MS);
+    }
+
+    /* =========================================================
+       全螢幕切換
+       ========================================================= */
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+    }
+
+    function toggleFullscreen() {
+      const docEl = document.documentElement;
+      const isFull = Boolean(getFullscreenElement());
+
+      if (!isFull) {
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+        if (typeof req === 'function') {
+          Promise.resolve(req.call(docEl)).catch(function () {
+            alert('目前瀏覽器或環境不支援全螢幕切換。');
+          });
+        }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (typeof exit === 'function') {
+          Promise.resolve(exit.call(document)).catch(function () {});
+        }
+      }
+    }
+
+    function updateFullscreenBtn() {
+      const btn = document.getElementById('fullscreenBtn');
+      if (!btn) return;
+      btn.textContent = getFullscreenElement() ? '退出全螢幕' : '全螢幕';
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenBtn);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+    document.addEventListener('msfullscreenchange', updateFullscreenBtn);
+
+    /* =========================================================
+       截圖下載
+       ========================================================= */
+    let isCapturing = false;
+
+    async function captureScreenshot() {
+      if (isCapturing) return;
+
+      const btn = document.getElementById('screenshotBtn');
+      const target = document.getElementById('captureTarget');
+      if (!target || typeof html2canvas === 'undefined') {
+        alert('截圖元件載入中，請稍後再試一次。');
+        return;
+      }
+
+      isCapturing = true;
+      const originalText = btn ? btn.textContent : '截圖';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '截圖中...';
+      }
+
+      try {
+        const currentFontLevel = document.documentElement.getAttribute('data-font-size') || 'md';
+        const canvas = await html2canvas(target, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+          windowWidth: document.documentElement.clientWidth,
+          windowHeight: document.documentElement.scrollHeight,
+          onclone: function (clonedDoc) {
+            clonedDoc.documentElement.setAttribute('data-font-size', currentFontLevel);
+          }
+        });
+
+        const now = new Date();
+        const rocYear = now.getFullYear() - 1911;
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const filename = `${rocYear}${mm}${dd}_蘇志光醫師個人網頁.png`;
+
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        console.error('截圖失敗:', err);
+        alert('截圖產生失敗，請改用瀏覽器內建截圖或列印為 PDF。');
+      } finally {
+        isCapturing = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      }
+    }
+  </script>
+</body>
+</html>
